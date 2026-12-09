@@ -1,6 +1,7 @@
 import { empty } from './store.js';
 import { submitSource } from '../evidence/source.js';
 import { createStatement, propose, examine, issue } from './workflow.js';
+import { createCompilation } from './compilation.js';
 import { measurement } from '../evidence/measure.js';
 
 export function makeExample() {
@@ -32,6 +33,36 @@ export function makeExample() {
   createStatement(state,{
     id:'TRIAL',metric:'inspected',period:'2026-11',scope:['EAST','NORTH','WEST'],
     title:'试点验收质量',copy:'西城采集还在等待送交。',
+  },'YAN',at);
+  return state;
+}
+
+// 练习 009 的开箱场景：三项声明均已正式刊发，并已签发 2026-12 首期合订
+// （RECYCLE 仍为更正前的刊发 1 · 76.0%）。供 EVIDENCE_SEED=briefing 演示与人工回查。
+export function makeBriefingExample() {
+  const state=makeExample();
+  const at='2026-12-09T06:00:00.000Z';
+  submitSource(state,{site:'WEST',metric:'inspected',period:'2026-11',numerator:7,denominator:10,
+    revision:1,document:'WEST-INSPECTED-2026-11',summary:'合成台账，西城验收已补齐'},'LIN',at);
+  const publish=(id)=>{
+    const statement=state.statements[id];
+    const fingerprint=measurement(state,statement.selection).fingerprint;
+    propose(state,statement,{expected:statement.version,fingerprint,note:'月度合订前核对'},'YAN',at);
+    examine(state,statement,{expected:statement.version,fingerprint,verdict:'approve',note:'同口径审校'},'ZHOU',at);
+    issue(state,statement,{expected:statement.version,fingerprint,note:'月度合订刊发'},'LU',at);
+  };
+  publish('RESPONSE');
+  publish('TRIAL');
+  createCompilation(state,{
+    id:'BRIEF-2026-12',
+    title:'品牌声明月度合订 · 2026-12',
+    period:'2026-12',
+    note:'十二月三项声明首期合订',
+    items:[
+      {id:'RECYCLE',release:1},
+      {id:'RESPONSE',release:1},
+      {id:'TRIAL',release:1},
+    ],
   },'YAN',at);
   return state;
 }

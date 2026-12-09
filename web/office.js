@@ -34,6 +34,7 @@ export async function mount() {
     source:()=>import('./source-form.js'),
     compose:()=>import('./compose.js'),
     review:()=>import('./review.js'),
+    bind:()=>import('./binding.js'),
   };
   let generation=0;
   async function open(view,id='') {

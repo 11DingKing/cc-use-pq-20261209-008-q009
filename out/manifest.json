@@ -1,0 +1,183 @@
+{
+  "start": "entry-f0387b70.js",
+  "full": "full-e7a44b0a.js",
+  "css": "brand-810fd825f3f5.css",
+  "chunks": [
+    {
+      "name": "entry-f0387b70.js",
+      "mode": "start",
+      "bytes": 939,
+      "imports": [],
+      "dynamic": [
+        "office-315c3b8d.js",
+        "references-66f87c17.js"
+      ],
+      "sources": [
+        "web/entry.js"
+      ]
+    },
+    {
+      "name": "office-315c3b8d.js",
+      "mode": "start",
+      "bytes": 2846,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [
+        "collection-64cd17b6.js",
+        "register-7c225712.js",
+        "source-form-ba2d47ed.js",
+        "compose-a59c9df1.js",
+        "review-6ae1587b.js",
+        "binding-37784d9e.js"
+      ],
+      "sources": [
+        "web/office.js"
+      ]
+    },
+    {
+      "name": "references-66f87c17.js",
+      "mode": "start",
+      "bytes": 1997,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/references.js"
+      ]
+    },
+    {
+      "name": "dom-fb769e5b.js",
+      "mode": "start",
+      "bytes": 3005,
+      "imports": [],
+      "dynamic": [],
+      "sources": [
+        "web/dom.js"
+      ]
+    },
+    {
+      "name": "collection-64cd17b6.js",
+      "mode": "start",
+      "bytes": 1788,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/collection.js"
+      ]
+    },
+    {
+      "name": "register-7c225712.js",
+      "mode": "start",
+      "bytes": 1669,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/register.js"
+      ]
+    },
+    {
+      "name": "source-form-ba2d47ed.js",
+      "mode": "start",
+      "bytes": 4128,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/source-form.js"
+      ]
+    },
+    {
+      "name": "compose-a59c9df1.js",
+      "mode": "start",
+      "bytes": 2485,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/compose.js"
+      ]
+    },
+    {
+      "name": "review-6ae1587b.js",
+      "mode": "start",
+      "bytes": 4325,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [
+        "compose-a59c9df1.js",
+        "chart-3b7493ba.js"
+      ],
+      "sources": [
+        "web/review.js"
+      ]
+    },
+    {
+      "name": "binding-37784d9e.js",
+      "mode": "start",
+      "bytes": 5881,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/binding.js"
+      ]
+    },
+    {
+      "name": "chart-3b7493ba.js",
+      "mode": "start",
+      "bytes": 802,
+      "imports": [
+        "dom-fb769e5b.js"
+      ],
+      "dynamic": [],
+      "sources": [
+        "web/chart.js"
+      ]
+    },
+    {
+      "name": "full-e7a44b0a.js",
+      "mode": "full",
+      "bytes": 29234,
+      "imports": [],
+      "dynamic": [],
+      "sources": [
+        "web/entry.js",
+        "web/dom.js",
+        "web/office.js",
+        "web/references.js",
+        "web/collection.js",
+        "web/register.js",
+        "web/source-form.js",
+        "web/compose.js",
+        "web/review.js",
+        "web/binding.js",
+        "web/chart.js"
+      ]
+    }
+  ],
+  "assets": [
+    "brand-810fd825f3f5.css",
+    "entry-f0387b70.js",
+    "office-315c3b8d.js",
+    "references-66f87c17.js",
+    "dom-fb769e5b.js",
+    "collection-64cd17b6.js",
+    "register-7c225712.js",
+    "source-form-ba2d47ed.js",
+    "compose-a59c9df1.js",
+    "review-6ae1587b.js",
+    "binding-37784d9e.js",
+    "chart-3b7493ba.js",
+    "full-e7a44b0a.js"
+  ]
+}

@@ -3,11 +3,11 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Archive } from './edition/store.js';
 import { Office } from './edition/service.js';
-import { makeExample } from './edition/example.js';
+import { makeExample, makeBriefingExample } from './edition/example.js';
 import { makeServer } from './web/http.js';
 import { bundle } from './pack/bundle.js';
 
-export async function start({port=4173,directory='out',file='var/evidence.sqlite',clock}={}) {
+export async function start({port=4173,directory='out',file='var/evidence.sqlite',clock,seed}={}) {
   const location=resolve(directory);
   let manifest;
   try { manifest=JSON.parse(await readFile(join(location,'manifest.json'),'utf8')); }
@@ -15,7 +15,8 @@ export async function start({port=4173,directory='out',file='var/evidence.sqlite
     if(error.code!=='ENOENT') throw error;
     manifest=await bundle(location);
   }
-  const archive=new Archive(file,makeExample,clock);
+  const seedFactory=seed??(process.env.EVIDENCE_SEED==='briefing'?makeBriefingExample:makeExample);
+  const archive=new Archive(file,seedFactory,clock);
   const office=new Office(archive);
   const server=makeServer(office,location,manifest);
   try {

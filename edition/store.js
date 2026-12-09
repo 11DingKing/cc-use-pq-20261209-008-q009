@@ -6,7 +6,7 @@ import { identity } from '../evidence/source.js';
 import { reconstruct } from '../evidence/reconstruct.js';
 
 export function empty() {
-  return { schema:1,sources:{},statements:{} };
+  return { schema:1,sources:{},statements:{},compilations:{} };
 }
 
 function canonical(value) {
@@ -17,7 +17,7 @@ function canonical(value) {
 
 export function validate(data) {
   const fact=(ok,section)=>verify(ok,'store-invariant','档案不一致 · '+section,500);
-  fact(data?.schema===1&&data.sources&&data.statements,'数据格式');
+  fact(data?.schema===1&&data.sources&&data.statements&&data.compilations,'数据格式');
   for (const [id,entries] of Object.entries(data.sources)) {
     fact(entries.length>0,'采集历史 '+id);
     let prior=0;
@@ -46,6 +46,29 @@ export function validate(data) {
       fact(packet.reviewer&&packet.fingerprint,'公开审校 '+id);
       references(packet.numbers);
       fact(reconstruct(data,packet).identical,'公开统计与原证不符 '+id);
+    }
+  }
+  for (const [id,book] of Object.entries(data.compilations)) {
+    fact(book.id===id,'合订编号 '+id);
+    fact(typeof book.title==='string'&&typeof book.period==='string','合订元数据 '+id);
+    fact(Array.isArray(book.versions)&&book.versions.length>0,'合订版本链 '+id);
+    let version=0;
+    for (const record of book.versions) {
+      fact(record.version===++version,'合订版本序号 '+id);
+      fact(Array.isArray(record.items)&&record.items.length===3,'合订三项篇目 '+id+' v'+record.version);
+      const included=new Set();
+      for (const pin of record.items) {
+        fact(/^[A-Z0-9][A-Z0-9_-]{0,47}$/.test(pin.id)&&Number.isSafeInteger(pin.release)&&pin.release>0,
+          '合订钉号 '+id+' v'+record.version);
+        fact(!included.has(pin.id),'合订篇目重复 '+pin.id);
+        included.add(pin.id);
+        const statement=data.statements[pin.id];
+        fact(statement,'合订引用了不存在的声明 '+pin.id);
+        const packet=statement?.published.find(row=>row.release===pin.release);
+        fact(packet,'合订引用了不存在的刊发号 '+pin.id+'/'+pin.release);
+        const snap=record.snapshot?.find(row=>row.id===pin.id&&row.release===pin.release);
+        fact(snap&&snap.perMille===packet?.numbers.current.perMille,'合订冻结快照 '+pin.id+'/'+pin.release);
+      }
     }
   }
 }

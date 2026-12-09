@@ -2,8 +2,13 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { FactError, verify } from '../evidence/contract.js';
-import { shell, home, publicView, officeHome } from './templates.js';
+import { shell, home, publicView, officeHome, compilationIndexPage, compilationPage } from './templates.js';
 import { registerTSV,citationTSV,progressTSV } from '../edition/export.js';
+
+// 合订入口的历史/别名路径统一归一到 compilations 区域。
+function normalizeArea(area) {
+  return (area==='briefings'||area==='briefing'||area==='compilation') ? 'compilations' : area;
+}
 
 function send(response,status,body,type='application/json; charset=utf-8',heads={}) {
   response.writeHead(status,{ 'content-type':type,'cache-control':'no-store',...heads });
@@ -32,10 +37,25 @@ function version(input) {
 const query=url=>Object.fromEntries(url.searchParams);
 async function api(request,url,office,response) {
   const path=url.pathname.slice(5).split('/').map(decodeURIComponent);
-  const [area,id,action]=path;
+  const [rawArea,id,action]=path;
+  const area=normalizeArea(rawArea);
   const filter=query(url);
   if(request.method==='GET') {
     if(area==='catalog'&&path.length===1) return office.catalog();
+    if(area==='compilations') {
+      if(path.length===1) return office.compilations();
+      if(path.length===2) return office.compilation(id,version(filter.version));
+      if(path.length===3) {
+        const release=version(action);
+        if(filter.download==='1') {
+          send(response,200,office.compilationDownload(id,release),'application/json; charset=utf-8',{
+            'content-disposition':'attachment; filename="'+id+'-v'+release+'.json"',
+          });
+          return;
+        }
+        return office.compilation(id,release);
+      }
+    }
     if(area==='collection'&&path.length===1) {
       const result=office.collection(filter);
       if(filter.download==='1') {
@@ -91,6 +111,11 @@ async function api(request,url,office,response) {
     if(area==='work'&&path.length===1) return office.write(input);
     if(area==='measure'&&path.length===1) return office.preview(input);
     if(area==='work'&&path.length===3) return office.action(id,action,input);
+    if(area==='compilations') {
+      if(path.length===1) return office.createCompilation(input);
+      if(path.length===2&&id==='preview') return office.compilationPlan(input);
+      if(path.length===3) return office.reissueCompilation(id,input);
+    }
   }
   throw new FactError('path','没有该入口',404);
 }
@@ -114,9 +139,22 @@ export function makeServer(office,factory,manifest) {
         send(response,200,await readFile(join(factory,file)),file.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8',
           {'cache-control':'public,max-age=31536000,immutable'});
       } else if(url.pathname==='/') {
-        send(response,200,shell(manifest,'directory',mode,'公开声明',home(office.directory(query(url)),office.catalog(),query(url),mode)),type);
+        const books=office.compilations().books;
+        send(response,200,shell(manifest,'directory',mode,'公开声明',home(office.directory(query(url)),office.catalog(),query(url),mode,books)),type);
       } else if(url.pathname==='/office') {
         send(response,200,shell(manifest,'office',mode,'编辑工作台',officeHome()),type);
+      } else if(/^\/(compilations|compilation|briefings|briefing)(\/|$)/.test(url.pathname)) {
+        const parts=url.pathname.split('/').filter(Boolean);
+        const cid=parts[1], cv=parts[2];
+        verify(parts.length<=3,'path','没有该合订页面',404);
+        if(!cid) {
+          const books=office.compilations().books;
+          send(response,200,shell(manifest,'compilations',mode,'合订简报',compilationIndexPage(books,mode)),type);
+        } else {
+          const wanted=cv?version(cv):null;
+          const view=office.compilation(decodeURIComponent(cid),wanted);
+          send(response,200,shell(manifest,'compilation',mode,view.book.title+' · 第'+view.version+'版合订',compilationPage(view,mode)),type);
+        }
       } else if(url.pathname.startsWith('/public/')) {
         const [,base,id,requested,extra]=url.pathname.split('/');
         verify(id&&extra===undefined,'path','没有该公开页面',404);

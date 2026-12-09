@@ -8,6 +8,10 @@ import { collectionBoard,revisionImpact } from '../evidence/coverage.js';
 import { publicRegister } from './export.js';
 import { openWork } from './assessment.js';
 import { reconstruct } from '../evidence/reconstruct.js';
+import {
+  listCompilations, compilationView, compilationPacket, evaluateVolume,
+  createCompilation, reissueCompilation, publishedCatalog,
+} from './compilation.js';
 
 function draftRows(data,filter) {
   if(filter) verify(reviewStates.includes(filter),'state','未知审校状态');
@@ -63,4 +67,20 @@ export class Office {
     return this.archive.read(data=>reconstruct(data,published(data,id,version).packet));
   }
   compare(id,prior,next) { return this.archive.read(data=>difference(data,id,prior,next)); }
+  compilations() {
+    return this.archive.read(data=>({ books:listCompilations(data), catalog:publishedCatalog(data) }));
+  }
+  compilation(id,version=null) { return this.archive.read(data=>compilationView(data,id,version)); }
+  compilationDownload(id,version=null) { return this.archive.read(data=>compilationPacket(data,id,version)); }
+  compilationPlan(input) { return this.archive.read(data=>evaluateVolume(data,input)); }
+  createCompilation(input) {
+    person(input.actor,'editor');
+    return this.archive.change('compilation-create/'+input.id,input,
+      (data,at)=>({compilation:createCompilation(data,input,input.actor,at)}));
+  }
+  reissueCompilation(id,input) {
+    person(input.actor,'editor');
+    return this.archive.change('compilation-reissue/'+id,input,
+      (data,at)=>({compilation:reissueCompilation(data,id,input,input.actor,at)}));
+  }
 }
